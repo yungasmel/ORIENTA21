@@ -1,0 +1,34 @@
+const menuBtn=document.getElementById('menuBtn'),nav=document.getElementById('nav');
+menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false')});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}));
+const sections=[...document.querySelectorAll('main section[id]')],links=[...nav.querySelectorAll('a')];
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-25% 0px -65% 0px'});
+sections.forEach(s=>observer.observe(s));
+document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.career').forEach(c=>c.style.display=(btn.dataset.filter==='Todas'||c.dataset.area===btn.dataset.filter)?'block':'none')}));
+const qs=[
+{q:'¿Qué tipo de actividad te llama más la atención?',a:[['Resolver problemas y analizar información','Tecnología'],['Crear diseños, historias o contenidos','Creatividad'],['Ayudar, enseñar o acompañar a otras personas','Sociales'],['Construir, reparar o trabajar con herramientas','Tecnología'],['Investigar la naturaleza, la salud o el ambiente','Ciencias'],['Organizar proyectos y coordinar actividades','Negocios']]},
+{q:'¿Qué temas o asignaturas despiertan más tu curiosidad?',a:[['Matemáticas y tecnología','Tecnología'],['Lengua, idiomas y comunicación','Creatividad'],['Ciencias naturales y salud','Salud'],['Historia y ciencias sociales','Sociales'],['Arte, diseño y expresión','Creatividad'],['Emprendimiento y administración','Negocios']]},
+{q:'Cuando trabajas en un proyecto, ¿qué prefieres?',a:[['Investigar y encontrar explicaciones','Ciencias'],['Diseñar una solución original','Creatividad'],['Colaborar y escuchar ideas','Sociales'],['Construir o probar algo práctico','Tecnología'],['Planificar tareas y organizar recursos','Negocios']]},
+{q:'¿Qué entorno te gustaría explorar?',a:[['Laboratorio o espacio de investigación','Ciencias'],['Oficina o entorno digital','Tecnología'],['Taller o espacio técnico','Tecnología'],['Escuela o comunidad','Sociales'],['Empresa o emprendimiento','Negocios'],['Espacio creativo o cultural','Creatividad']]},
+{q:'¿Qué habilidad te gustaría desarrollar?',a:[['Pensamiento lógico','Tecnología'],['Comunicación','Sociales'],['Creatividad','Creatividad'],['Trabajo en equipo','Sociales'],['Habilidades prácticas','Tecnología'],['Liderazgo y organización','Negocios']]},
+{q:'¿Qué aspecto considerarías al elegir estudios?',a:[['Mis intereses y motivaciones','Intereses'],['Duración y modalidad','Planificación'],['Costos, becas y ubicación','Planificación'],['Oportunidades de aprendizaje','Planificación'],['Una combinación de varios factores','Planificación']]},
+{q:'¿Qué área te gustaría investigar primero?',a:[['Tecnología e ingeniería','Tecnología'],['Salud y bienestar','Salud'],['Educación y ciencias sociales','Sociales'],['Ciencias y ambiente','Ciencias'],['Arte, comunicación y diseño','Creatividad'],['Administración y emprendimiento','Negocios'],['Todavía no lo sé','Explorar']]}
+];
+let idx=0,chosen=[],scores={};const content=document.getElementById('quizContent'),progress=document.getElementById('progress');
+function renderQ(){let q=qs[idx];progress.style.width=(idx/qs.length*100)+'%';content.innerHTML=`<div class="qmeta">Pregunta ${idx+1} de ${qs.length}</div><h3>${q.q}</h3><div class="answers">${q.a.map((a,i)=>`<button class="answer ${chosen[idx]===i?'selected':''}" data-i="${i}">${a[0]}</button>`).join('')}</div><div class="quiz-controls"><button class="btn btn-outline" id="backBtn" ${idx===0?'disabled':''}>← Anterior</button><button class="btn btn-primary" id="nextBtn" ${chosen[idx]===undefined?'disabled':''}>${idx===qs.length-1?'Ver orientación':'Siguiente →'}</button></div>`;
+content.querySelectorAll('.answer').forEach(b=>b.addEventListener('click',()=>{chosen[idx]=Number(b.dataset.i);renderQ()}));
+document.getElementById('backBtn').addEventListener('click',()=>{if(idx>0){idx--;renderQ()}});
+document.getElementById('nextBtn').addEventListener('click',()=>{if(chosen[idx]===undefined)return;if(idx<qs.length-1){idx++;renderQ()}else showResult()});
+}
+function showResult(){scores={};chosen.forEach((n,i)=>{let key=qs[i].a[n][1];if(!['Intereses','Planificación','Explorar'].includes(key))scores[key]=(scores[key]||0)+1});let sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);let top=sorted[0]?.[0]||'Explorar';let info={
+Tecnología:['Tecnología e ingeniería','Podrías comenzar investigando programación, informática, electrónica, redes o ingeniería. Explora qué problemas resuelven estas áreas y qué conocimientos requieren.'],
+Creatividad:['Arte, comunicación y diseño','Podrías explorar diseño, arquitectura, comunicación, producción audiovisual o artes. Investiga cómo se combinan creatividad, técnica y comunicación.'],
+Sociales:['Educación y ciencias sociales','Podrías investigar educación, trabajo social, derecho, sociología o comunicación. Conoce cómo estas áreas trabajan con personas y comunidades.'],
+Ciencias:['Ciencias y ambiente','Podrías explorar biología, química, física, ciencias ambientales o agronomía. Investiga las preguntas y fenómenos que estudia cada disciplina.'],
+Salud:['Salud y bienestar','Podrías investigar enfermería, nutrición, medicina, fisioterapia u otras áreas de salud. Revisa sus requisitos, responsabilidades y formación.'],
+Negocios:['Administración y emprendimiento','Podrías explorar administración, economía, contabilidad, finanzas o logística. Investiga cómo se organizan recursos y proyectos.']
+};let chosenInfo=info[top]||['Exploración abierta','Todavía estás descubriendo tus intereses, y eso está bien. Elige dos áreas de esta página y revisa sus materias, actividades y opciones de estudio.'];
+progress.style.width='100%';content.innerHTML=`<div class="qmeta">Tu resultado orientativo</div><div class="result"><h4>${chosenInfo[0]}</h4><p>${chosenInfo[1]}</p><p><strong>Tu siguiente paso:</strong> elige dos carreras relacionadas y completa la ficha de investigación de la sección «Explora carreras».</p></div><div class="smallprint">Este resultado resume tus respuestas a una actividad breve. No es diagnóstico, evaluación psicológica ni recomendación definitiva. No determina tu capacidad ni tu futuro. Conversa con un orientador o docente y confirma información en fuentes oficiales.</div><div class="quiz-controls"><button class="btn btn-outline" id="restart">Repetir cuestionario</button><a class="btn btn-primary" href="#carreras">Explorar carreras →</a></div>`;
+document.getElementById('restart').addEventListener('click',()=>{idx=0;chosen=[];renderQ()});
+}
+renderQ();

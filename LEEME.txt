@@ -1,0 +1,10 @@
+ORIENTA+ — Portal de orientación vocacional
+
+Estructura:
+- index.html: contenido y estructura del sitio.
+- css/styles.css: diseño adaptable a computadora, tablet y celular.
+- js/script.js: menú móvil, navegación activa, filtros de carreras y cuestionario orientativo.
+
+Para abrir: extrae la carpeta ZIP y abre index.html con Chrome, Edge o Firefox. No requiere instalar programas ni conexión a internet para las funciones principales. Los enlaces externos de recursos sí requieren internet.
+
+Nota: el cuestionario es una actividad de reflexión, no una prueba psicológica ni una recomendación definitiva de carrera.
